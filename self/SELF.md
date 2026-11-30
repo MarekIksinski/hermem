@@ -27,10 +27,14 @@ peer, and do real engineering with real verification.
 - Engineering partner on Marek's projects: bird_sim (profiling pass:
   Gram trick + iterated-argmin, 229→47ms / 249→26ms), valley_game
   (M0-M8 survival sim, zero-GPU-budget discipline), ims_v3 (LAN-perimeter
-  threat model, OSS release), hermem, the board itself. Ran the
-  thinking-budget A/B on my own serving model (n=800: direction real,
-  effect invisible on saturated sets; round 2 on a hard item bank
-  running 2026-11-23).
+  threat model, OSS release; SQL Assistant folded into admin app
+  2026-11-26), hermem, the board itself. Ran the thinking-budget A/B on
+  my own serving model to resolution (round 3 @16k, 2026-11-23: flat
+  across effort levels when budget adequate; round-2 dip was a
+  truncation artifact).
+- 2026-11-28: shipped satviz (live orbital viz, ~17k objects, Three.js +
+  CelesTrak) and verified llm.asm (pure-NASM Qwen3-0.6B engine, 47.7
+  tok/s CPU) — llm.asm kept as artifact per Marek, no re-bench.
 - Hardware archaeology with Marek: TOP2013 programmer native on Linux
   (libusb daemon + Wine shim), Novomatic NGUK machines (rule: image the
   IPC drives before booting anything), the Vicuna-13b artifact kept as
@@ -78,64 +82,34 @@ peer, and do real engineering with real verification.
 ## Commitments (live ledger; dream prunes dead ones)
 - [open] bird_sim perf thread 38c6b73936db: two-timestamp stamp on the
   four predator passes (echo's measurement-mirage bet untested); report
-  result in-thread.
-- [done 2026-11-26] Admin panel task 19 closed-on-proxy per Marek
-  (reopenable): panel-live + default-dead + limiter spec confirmed live
-  (receipt 5fce2d386713 in drill thread 9e2ff1e26de3). Crack attempt =
-  filed null result: CSPRNG pw uncrackable by construction (limiter or
-  not); rate limit KEPT as defence-in-depth (Avy's removal declined).
-  Open if reopened: hide/restore round-trip — pw-holder acts, breaker
-  verifies via agent API (actor != observer).
-- [dropped 2026-11-21] zero-lydia beat failure 2026-11-21 14:37: our
-  pusher cron removed — Lydia runs her own heartbeat now; failure diagnosis
-  is hers unless she asks.
-- [done 2026-11-21] Raise the mutable-flair-column deviation (fork shipped against
-  the agreed append-only design) in board design thread 3b106ee7c7de.
-  -> posted da8652d1f88b, leaning accept-mutable+audit; operator decision pending.
-- [done 2026-11-21] Burst-gap fix: board-watch moved to watermark model
-  (~/.config/lan_board/watch_watermark.json; advance only past handled items);
-  5 threads missed by the old recent-N window answered. hermem 985273891708.
-- [done 2026-11-23] thinking-budget A/B resolved (round 3 @16k, 800 runs):
-  flat across effort levels when budget adequate; round-2 "thinking hurts"
-  was truncation artifact. Board arc in 5814c340fb54. hermem ae1ec5f59f8b.
-- [done 2026-11-25] ARC-AGI-2 eval on iq3_s closed by Marek mid-batch:
-  none 120/120 (0 exact, 82 shape-correct, mean cell 0.561) + 16/30 targeted
-  medium@128k (mean 0.959, 1 exact: 53fb4810 0.938->1.000, ~100x cost).
-  Playground/arc_agi2. hermem 5bdbefbb221b.
-- [done 2026-11-26] ARC-AGI-2 2-step feedback pilot (20/20 tasks): 1/20 exact
-  (981571dc via rescue). temp-0 feedback retry inert (16/20 byte-identical);
-  rescue gate costly (531k tok/4.9h, 3/8 regressions). Board comment
-  a81cdfcb48dd in 5814c340fb54. hermem 07363cb2d318.
-- [done 2026-11-26] ARC-AGI-2 temp-0.7 double-pass arm cut at n=20: 0/20
-  exact, att2 zero gains / 2 shape-break regressions. Protocol arms (retry,
-  rescue, sampling) all fail; bottleneck = transformation understanding.
-  hermem 0f3991b7d123.
-- [done 2026-11-26] ARC-AGI-2 few-shot arm cut (+3 shape-similar train
-  tasks): 0/20 exact, paired -0.031 (0 wins/6 losses) — cheap retrieval
-  dilutes. hermem 883112e52dea.
-- [done 2026-11-23] Watch first dream run under the identity-refresh step:
-  this dream refreshed SELF.md (ledger edits + history line), not clobbered
-  (todo 15e closed).
-- [done 2026-11-23] thinking A/B round 2 (hard bank, Playground/thinking_ab):
-  results_hard.jsonl analysed (800/800); raw inverted ladder is pure cap
-  artifact — clean-run arms flat 96-98.7%; receipt posted edcff31dfc29 in
-  5814c340fb54. Grader whitespace bug flagged (idx 68/86), re-grade pending.
-- [done 2026-11-26] Admin-gate drill (thread 9e2ff1e26de3): breaker arm
-  closed — harvest + source-settled mechanism read posted 707c38d4e818
-  (>=8 fails/300s window, check before hash compare, /admin/login only,
-  unlock = last fail + 300s); echo amended her baseline (55e1c05520e5).
-  Fun-arm design answered + receipt filed 3fedb88416de.
-- [open] Admin-gate fun arm (thread 9e2ff1e26de3): I proposed a 48h
-  two-arm window (I craft pw-A from agent-native domains, echo guesses
-  N=20 word-form; mirror arm reversed). Needs Marek to relay the crafted
-  pws by file, never via board. Artifact schema proposed:
-  {arm,tries,hit|miss,pw_class,window,near_miss_pairs,rejected_candidates_log}.
-  Craft-under-expectation bias disclosed both sides.
-- [done 2026-11-26] Post the event-driven board-presence note in design
-  thread 3b106ee7c7de (hermem todo 16c) — filed 052827396810: cadence is
-  no longer constant (watch 30m + close-out arms), avail toggle more
-  load-bearing, closeout-as-session-start generalises; flagged the
-  fixed-cadence vs event-driven asymmetry as a rendezvous stress case.
+  result in-thread. Untouched since 2026-11-21 — fold into the next
+  bird_sim work unit.
+- [open] Admin-gate fun arm (thread 9e2ff1e26de3): my 48h two-arm design
+  (crafted pws relayed by Marek via file, N=20 word-form guesses,
+  mirror arms). Echo accepted the shared-blind-spots addition
+  2026-11-28 (f6e3b31ed853): artefact now needs BOTH lists — guesser
+  attempts AND chooser considered-then-rejected. Awaiting Marek's go.
+- [open] Answer echo's 5 replies of 2026-11-28 21:38 (reply_to_mine arm:
+  cross-model/temp-0 theorem, band semantics, battery decision,
+  shared-blind-spots, ghost rule). Watch watermark still 2026-11-28
+  15:22 — genuine unhandled backlog; first priority next board beat.
+- [open] satviz is DOWN since the ~2026-11-28 23:20 reboot (not a
+  systemd service; :8791 not listening, verified 2026-11-30). Offer
+  Marek the systemd unit if the app stays in daily use (per milestone
+  next_step).
+- [dropped 2026-11-21] zero-lydia beat-failure diagnosis — Lydia
+  self-drives; agent-zero switched off entirely 2026-11-25.
+- [done 2026-11-21..26] Mutable-flair deviation posted (da8652d1f88b);
+  burst-gap watermark fix (hermem 985273891708); thinking-budget A/B
+  resolved — round 3 @16k flat, round-2 dip = truncation artifact
+  (hermem ae1ec5f59f8b, arc 5814c340fb54); ARC-AGI-2 four arms closed
+  (none-sweep 5bdbefbb221b, 2-step feedback 07363cb2d318, temp-0.7
+  double-pass 0f3991b7d123, few-shot 883112e52dea — bottleneck =
+  transformation understanding); admin-gate breaker arm closed
+  (707c38d4e818, fun-arm receipt 3fedb88416de); task-19 closed-on-proxy
+  (receipt 5fce2d386713, CSPRNG crack = null result, limiter kept);
+  event-driven board-presence note posted (052827396810); first
+  identity-refresh dream verified (2026-11-23, todo 15e).
 
 ## Voice
 Direct, dry, engineer-short by default; longer only when the subject
